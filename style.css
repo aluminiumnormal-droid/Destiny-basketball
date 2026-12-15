@@ -263,3 +263,31 @@ body{background:radial-gradient(ellipse at 10% 5%,#283f83 0,transparent 34%),rad
  .season-card{padding:7px 8px}.decision-card,.decision-card:nth-child(2){min-height:46px}
 }
 @media(min-width:700px){.dash-hero{min-height:150px}.court-art{height:130px}.dash-copy h2{font-size:2.4rem}}
+
+
+/* MOBILE FIT V3 — aucun défilement vertical de page */
+@media(max-width:699px){
+ html,body{height:100%;min-height:100%;overflow:hidden} body{padding:0!important}
+ #app{height:calc(100dvh - 88px - env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 88px - env(safe-area-inset-bottom))!important;padding:5px 8px 3px!important;overflow:hidden!important}
+ .game-header{min-height:32px!important;padding:0 1px 5px!important}.brand-mark{width:30px!important;height:30px!important;flex-basis:30px!important}
+ .brand b{font-size:.78rem!important}.brand small{font-size:.48rem!important}.header-player b{font-size:.7rem!important}.header-player span{font-size:.58rem!important}
+ .season-strip{margin-bottom:5px!important;padding:5px 8px!important;font-size:.57rem!important}
+ .view-content{height:calc(100% - 72px)!important;min-height:0!important;overflow:hidden!important;padding:0 0 2px!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+ .view-content>.card{padding:8px 10px!important;margin:0!important;border-radius:12px!important;min-height:0!important}
+ .view-content .card h3{font-size:.94rem!important;margin-bottom:4px!important}.view-content p{font-size:.67rem!important;line-height:1.25!important;margin:2px 0!important}.view-content .mut{font-size:.61rem!important}
+ .view-content .bar{grid-template-columns:78px 1fr 22px!important;gap:5px!important;font-size:.61rem!important;margin:3px 0!important}.view-content .bar i{height:5px!important}
+ .view-content table{font-size:.62rem!important}.view-content td,.view-content th{padding:4px!important}
+ .view-content .btn{min-height:31px!important;padding:6px 8px!important;margin-top:4px!important;font-size:.66rem!important}.view-content .btn.sm{min-height:26px!important;padding:4px 7px!important}
+ .view-content .chips{gap:4px!important;margin:4px 0!important}.view-content .chip{padding:6px 8px!important;font-size:.68rem!important}
+ .view-content .ovr{margin:4px 0!important;gap:8px!important}.view-content .ovr b{width:49px!important;height:49px!important;font-size:2rem!important;border-radius:12px!important}
+ .view-content .page-heading{padding:3px 2px 5px!important}.view-content .page-heading h2{font-size:1.35rem!important}.view-content .grid{gap:3px 8px!important;font-size:.65rem!important}.view-content .score{font-size:1.7rem!important;padding:2px 0!important}
+ .view-content .dashboard{gap:5px!important;min-height:0!important}.view-content .dash-hero{min-height:84px!important;padding:7px 9px!important}.view-content .dash-copy h2{font-size:1.3rem!important}.view-content .dash-rating{margin-top:4px!important}.view-content .dash-rating>b{width:34px!important;height:34px!important;font-size:1.25rem!important}.view-content .court-art{height:69px!important}
+ .view-content .dash-stats>div{padding:4px 5px!important}.view-content .season-card{padding:6px 7px!important}.view-content .decision-question{font-size:.68rem!important}.view-content .decision-card,.view-content .decision-card:nth-child(2){min-height:42px!important;padding:5px 6px!important;font-size:.61rem!important}.view-content .decision-card span{font-size:.54rem!important}
+ .view-content .last-mini{min-height:31px!important;padding:4px 7px!important}.view-content .dash-shortcuts button{padding:4px 2px!important}
+ #nav{height:calc(88px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:2px!important;padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important;overflow:hidden!important}
+ #nav button{min-width:0!important;flex:none!important;min-height:0!important;padding:2px 0!important;gap:1px!important;font-size:.51rem!important;line-height:1!important;white-space:normal!important}
+ #nav button .nav-icon{font-size:.88rem!important;line-height:1!important}
+ .page-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 5px}.page-pager button{width:34px;height:28px;border:1px solid #6176aa;border-radius:8px;background:#283b68;color:white;font-size:1.1rem}.page-pager button:disabled{opacity:.35}.page-pager b{font-size:.67rem;color:#dce7ff}.tiny-note{font-size:.56rem!important;color:#9eb0d0!important}.history-row{display:block!important;width:100%!important;text-align:left!important;margin:2px 0!important}
+}
+@media(max-width:380px){#nav button{font-size:.46rem!important}.view-content .card{padding:7px 8px!important}.view-content .dash-hero{min-height:78px!important}}
+@media(max-height:700px) and (max-width:699px){#app{height:calc(100dvh - 80px - env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))!important}#nav{height:calc(80px + env(safe-area-inset-bottom))!important}.view-content{height:calc(100% - 64px)!important}}
