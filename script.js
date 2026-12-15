@@ -17,10 +17,20 @@ SF:['Ailier',[196,208],[.3,.15,.3,.25],{fin:6,lay:6,dex:5,stl:5,jmp:5,spd:3}],
 PF:['Ailier fort',[201,212],[.28,.1,.32,.3],{din:10,reb:10,str:10,post:8,fin:6,dnk:6,tp:-8,dri:-8,pas:-8,spd:-6}],
 C:['Pivot',[207,222],[.25,.05,.38,.32],{blk:16,din:16,reb:16,str:14,post:12,dnk:12,fin:8,tp:-22,dri:-16,vis:-8,spd:-14,acc:-14,mid:-8,ft:-8}]};
 const LG={hs:{n:'High School',min:0,r:[38,56],sal:0,top:22},acad:{n:'Centre de formation',min:40,r:[42,60],sal:15,top:20},ncaa:{n:'NCAA',min:52,r:[50,72],sal:0,top:19},nat:{n:'Championnat national',min:48,r:[52,72],sal:80,top:16},gl:{n:'NBA G League',min:58,r:[58,72],sal:60,top:20},ec:{n:'EuroCup',min:64,r:[64,76],sal:350,top:16},el:{n:'EuroLeague',min:70,r:[72,85],sal:900,top:17},nba:{n:'NBA',min:74,r:[74,92],sal:1800,top:25},ama:{n:'Ligue amateur',min:0,r:[35,55],sal:6,top:16}};
-const CIT=['Lakeshore','Riverside','Bayview','Northgate','Ironport','Sunvale','Highland','Redwood','Harbor','Summit','Delta','Capital'],MAS=['Hawks','Wolves','Titans','Comets','Kings','Falcons','Storm','Rockets','Lions','Pilots','Giants','Bulls'];
+const CLUBS={
+hs:['Montverde Academy','Oak Hill Academy','IMG Academy','La Lumiere School','Sunrise Christian Academy','Link Academy','Brewster Academy','Wasatch Academy'],
+acad:['ASVEL Basket','Paris Basketball','Monaco Basket','Cholet Basket','JL Bourg','FC Barcelona Basket','Real Madrid Baloncesto','Partizan Belgrade'],
+ncaa:['Duke Blue Devils','North Carolina Tar Heels','Kentucky Wildcats','Kansas Jayhawks','UConn Huskies','Gonzaga Bulldogs','Michigan State Spartans','UCLA Bruins'],
+nat:['ASVEL Basket','Paris Basketball','Monaco Basket','Cholet Basket','FC Barcelona Basket','Real Madrid Baloncesto','Olympiacos BC','Partizan Belgrade'],
+gl:['South Bay Lakers','Austin Spurs','Raptors 905','Sioux Falls Skyforce','Delaware Blue Coats','Maine Celtics','Grand Rapids Gold','Westchester Knicks'],
+ec:['Paris Basketball','Hapoel Tel Aviv BC','Bahçeşehir Koleji','Budućnost VOLI','Joventut Badalona','Cedevita Olimpija','Türk Telekom B.K.','Beşiktaş Emlakjet'],
+el:['Real Madrid Baloncesto','FC Barcelona Basket','Olympiacos BC','Panathinaikos BC','Fenerbahçe Beko','Anadolu Efes','Partizan Belgrade','Crvena zvezda'],
+nba:['Boston Celtics','Los Angeles Lakers','Golden State Warriors','Chicago Bulls','Miami Heat','New York Knicks','Denver Nuggets','Dallas Mavericks','Milwaukee Bucks','Phoenix Suns','Cleveland Cavaliers','Philadelphia 76ers','Oklahoma City Thunder','Minnesota Timberwolves','San Antonio Spurs','Toronto Raptors','Atlanta Hawks','Brooklyn Nets','Orlando Magic','Indiana Pacers','Detroit Pistons','Washington Wizards','Charlotte Hornets','Houston Rockets','Memphis Grizzlies','New Orleans Pelicans','Sacramento Kings','LA Clippers','Portland Trail Blazers','Utah Jazz'],
+ama:['Limoges CSP','Le Mans Sarthe Basket','Nanterre 92','Strasbourg IG','Pau-Lacq-Orthez','Gravelines-Dunkerque','Chalon-sur-Saône','Nancy Basket']
+};
+const tname=(k='nat')=>P(CLUBS[k]||CLUBS.nat),pname=c=>{const d=CT[c||P(Object.keys(CT))];return `${P(d[0])} ${P(d[1])}`};
 const TR={shoot:['Tir',['tp','mid','ft']],fin:['Finition',['fin','lay','dnk','post']],tech:['Technique',['dri','pas','bal']],def:['Défense',['dex','din','stl','blk','reb']],phy:['Physique',['spd','acc','jmp','str','sta']],iq:['Intelligence de jeu',['vis','bal','dex','stl']],rest:['Repos complet',[]]};
 const calc=(s,pos)=>C(POS[pos][2].reduce((t,w,i)=>t+w*avg(GR[i].map(k=>s[k])),0));
-const tname=()=>`${P(CIT)} ${P(MAS)}`,pname=c=>{const d=CT[c||P(Object.keys(CT))];return `${P(d[0])} ${P(d[1])}`};
 const EV=[[`Une marque de sport vous propose un contrat de sponsoring.`,[`Signer (+40 k$ par saison)`,{sp:40,pop:1},`Contrat signé, vous gagnez en visibilité.`],[`Refuser`,{},`Vous restez indépendant.`]],
 [`Conférence de presse après le dernier match : un journaliste vous interroge sur l'arbitrage.`,[`Rester humble`,{pop:2,coach:3},`Votre sérieux est salué.`],[`Critiquer les arbitres`,{pop:5,coach:-6},`Buzz sur les réseaux, mais votre coach est furieux.`]],
 [`Vos amis organisent une soirée la veille d'un entraînement.`,[`Y aller`,{fr:8,fat:10,pop:-1},`Super soirée, mais vous êtes fatigué.`],[`Rester récupérer`,{fr:-4,fat:-8},`Vous récupérez bien, vos amis sont déçus.`]],
@@ -45,13 +55,13 @@ story:{enf:P([`A grandi à ${city}, dans un quartier où le terrain de rue étai
 function sched(n){let t=[...Array(n).keys()],rs=[];for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++)m.push([t[i],t[n-1-i]]);rs.push(m);t.splice(1,0,t.pop())}return rs.concat(rs.map(r=>r.map(([a,b])=>[b,a])))}
 function mkLg(k,myN,myR){const L=LG[k],t=[],used=new Set([myN]),sp=L.r[1]-L.r[0];
 const mk=(n,r)=>({n,r:C(r,30,95),w:0,l:0,coach:`Coach ${P(['Dupont','Alvarez','Brown','Ivanović','Kowalski','Mensah'])}`,bud:+(r*r/400*F(.5,1.5)).toFixed(1),rep:C(r+R(-8,8)),inf:C(r+R(-15,15)),obj:r>L.r[0]+sp*.65?'Titre':r>L.r[0]+sp*.3?'Playoffs':'Maintien'});
-t.push(mk(myN,myR));while(t.length<8){const n=tname();if(used.has(n))continue;used.add(n);t.push(mk(n,R(L.r[0],L.r[1])))}
+t.push(mk(myN,myR));while(t.length<8){const n=tname(k);if(used.has(n))continue;used.add(n);t.push(mk(n,R(L.r[0],L.r[1])))}
 const mates=[...Array(7)].map(()=>({n:pname(G.p.country),ovr:C(myR+R(-12,10)),pos:P(Object.keys(POS)),age:R(17,34)}));
 const lg={k,t,mates};reset(lg);return lg}
 function reset(lg){lg.sch=sched(8);lg.rd=0;lg.ph='reg';lg.po=null;lg.cal=lg.sch.map((r,i)=>{const m=r.find(x=>x.includes(0));return {rd:i+1,h:m[0]===0,o:m[0]===0?m[1]:m[0]}});lg.t.forEach(x=>{x.w=0;x.l=0})}
-function mkW(age){const ovr=age<=19?R(52,68):R(70,91);return {n:pname(),age,ovr,pot:age<=22?Math.max(ovr,R(76,96)):ovr,club:tname()}}
+function mkW(age){const ovr=age<=19?R(52,68):R(70,91);return {n:pname(),age,ovr,pot:age<=22?Math.max(ovr,R(76,96)):ovr,club:tname('nat')}}
 function newGame(p){const us=['USA','Canada'].includes(p.country),k=us?'hs':'acad';G={p,year:2026,season:1,money:2,pop:5,rel:{fam:70,fr:50,coach:50,team:50},fat:10,form:80,inj:0,train:'tech',news:[],hist:[],aw:[],seasons:[],rec:{pts:0,reb:0,ast:0,stl:0,blk:0},sp:0,ss:{},ev:null,msg:'',pend:0,over:0,ovr0:p.ovr,offers:[],world:[...Array(26)].map(()=>mkW(R(19,34)))};
-const L=LG[k],n=us?`${p.city} High`:`Centre de formation de ${p.city}`;G.lg=mkLg(k,n,C(p.ovr+R(-6,10),L.r[0],L.r[1]));G.ct={y:k==='hs'?19-p.age:3,sal:L.sal,club:n};news(`${p.name} débute sa carrière à ${n}.`);T='prof'}
+const L=LG[k],n=k==='hs'?tname('hs'):k==='acad'?tname('acad'):tname(k);G.lg=mkLg(k,n,C(p.ovr+R(-6,10),L.r[0],L.r[1]));G.ct={y:k==='hs'?19-p.age:3,sal:L.sal,club:n};news(`${p.name} débute sa carrière à ${n}.`);T='prof'}
 const rt=m=>m.toFixed(1);
 function box(m){const p=G.p,s=p.s,A=k=>s[k]/100,pos=p.pos,eff=C(p.ovr*.6+G.form*.25+(100-G.fat)*.15,20,99)/100,n=()=>F(.65,1.35),
 fga=Math.round(m*.36*({PG:1,SG:1.1,SF:1,PF:.95,C:.85}[pos])*(.6+eff)*n()),tpa=Math.min(fga,Math.round(fga*(.1+A('tp')*.4*(['PG','SG','SF'].includes(pos)?1:.5)))),
@@ -97,15 +107,15 @@ if(p.age>=19&&p.ovr>=68&&Math.random()<.7){const sc=CT[p.country][3]+(p.ovr-70)/
 const g=(p.pot-p.ovr)*.13*(p.age<=22?1.2:1);Object.keys(ST).forEach(k=>{let d=p.age<=28?g+F(-1.2,1.2):p.age<=31?F(-1.2,.8):-(p.age-30)*.5+F(-1,.5);if(['spd','acc','jmp','sta'].includes(k)&&p.age>27)d-=(p.age-27)*.35;p.s[k]=C(sr(p.s[k]+d),10,99)});
 p.ovr=calc(p.s,p.pos);if(p.ovr>p.pot)p.pot=p.ovr;p.age++;G.year++;G.season++;G.ct.y--;G.pop=Math.max(G.pop,['hs','acad','ama'].includes(L.k)?0:C(p.ovr-50,0,100)*(L.k==='nba'?1:.6));G.fat=15;G.inj=Math.max(0,G.inj-4);
 news(`Saison terminée : ${ppg} pts, ${av('reb')} reb, ${av('ast')} pds de moyenne (${m.w}-${m.l}).`);
-G.world.forEach(w=>{w.age++;w.ovr=C(w.ovr+(w.age<24?R(0,4):w.age<30?R(-1,2):R(-4,0)),30,Math.min(99,w.pot+2));if(w.age>=34&&Math.random()<.3||w.age>=38){news(`${w.n} prend sa retraite.`);w.out=1}else if(Math.random()<.12){w.club=tname();news(`${w.n} change de club : ${w.club}.`)}});
+G.world.forEach(w=>{w.age++;w.ovr=C(w.ovr+(w.age<24?R(0,4):w.age<30?R(-1,2):R(-4,0)),30,Math.min(99,w.pot+2));if(w.age>=34&&Math.random()<.3||w.age>=38){news(`${w.n} prend sa retraite.`);w.out=1}else if(Math.random()<.12){w.club=tname('nat');news(`${w.n} change de club : ${w.club}.`)}});
 G.world=G.world.filter(w=>!w.out);for(let i=0;i<4;i++){const w=mkW(R(17,19));G.world.push(w);if(i<2)news(`Nouveau talent à suivre : ${w.n} (${w.age} ans).`)}G.world.sort((a,b)=>b.ovr-a.ovr);G.world.length=Math.min(G.world.length,30);
 if(p.age>=40||(p.ovr<38&&p.age>28)){G.over=1;news(`${p.name} met fin à sa carrière.`);return}
 G.offers=mkOffers();G.pend=1;G.ev=null;T='trans'}
 function mkOffers(){const p=G.p,o=[],k0=G.lg.k,pr=p.ovr+(G.pop>60?3:0),us=['USA','Canada'].includes(p.country),stay=G.ct.y>0||!['hs','acad','ncaa'].includes(k0);
 if(stay)o.push({stay:1,k:k0,n:G.ct.club,r:me().r,y:G.ct.y>0?G.ct.y:R(1,3),sal:G.ct.y>0?G.ct.sal:Math.round(LG[k0].sal*(.7+pr/150))});
 const el=Object.keys(LG).filter(k=>k!=='hs'&&k!=='ama'&&pr>=LG[k].min&&(k!=='acad'||p.age<=19)&&(k!=='ncaa'||(p.age<=21&&(us||Math.random()<.35)))&&(k!=='gl'||us||Math.random()<.5)&&(k!=='nba'||p.age>=19));
-for(let i=0,n=R(0,3)+(pr>=65?1:0);i<n&&el.length;i++){const k=P(el),l=LG[k];o.push({k,n:tname(),r:C(pr+R(-6,12),l.r[0],l.r[1]),y:k==='ncaa'?C(23-p.age,1,4):R(1,4),sal:Math.round(l.sal*F(.7,1.4)*(.6+pr/100))})}
-if(!o.length)o.push({k:'ama',n:tname(),r:R(35,55),y:1,sal:6});return o}
+for(let i=0,n=R(0,3)+(pr>=65?1:0);i<n&&el.length;i++){const k=P(el),l=LG[k];o.push({k,n:tname(k),r:C(pr+R(-6,12),l.r[0],l.r[1]),y:k==='ncaa'?C(23-p.age,1,4):R(1,4),sal:Math.round(l.sal*F(.7,1.4)*(.6+pr/100))})}
+if(!o.length)o.push({k:'ama',n:tname('ama'),r:R(35,55),y:1,sal:6});return o}
 function newSeason(o){if(o.stay){const L=G.lg;L.t.forEach(x=>x.r=C(x.r+R(-4,4),30,95));L.mates.forEach((m,i)=>{m.age++;m.ovr=C(m.ovr+R(-3,3));if(Math.random()<.25){const n={n:pname(G.p.country),ovr:C(me().r+R(-12,10)),pos:P(Object.keys(POS)),age:R(18,33)};news(`${m.n} quitte ${me().n}, ${n.n} arrive.`);L.mates[i]=n}});reset(L);G.ct.y=o.y;G.ct.sal=o.sal}
 else{G.lg=mkLg(o.k,o.n,o.r);G.ct={y:o.y,sal:o.sal,club:o.n};news(`${G.p.name} signe à ${o.n} (${LG[o.k].n}).`)}G.pend=0;G.ovr0=G.p.ovr;G.ss={};T='home'}
 function fx(o){const r=G.rel,c=(v,d)=>C(v+d,0,100);for(const k in o){const v=o[k];if(k==='fam')r.fam=c(r.fam,v);else if(k==='fr')r.fr=c(r.fr,v);else if(k==='coach')r.coach=c(r.coach,v);else if(k==='team')r.team=c(r.team,v);else if(k==='pop')G.pop=c(G.pop,v);else if(k==='money')G.money=+(G.money+v).toFixed(1);else if(k==='fat')G.fat=c(G.fat,v);else if(k==='form')G.form=c(G.form,v);else if(k==='sp')G.sp+=v;else if(k==='gain'){const ks=Object.keys(ST);for(let i=0;i<v*2;i++){const s=P(ks);G.p.s[s]=C(G.p.s[s]+1,1,99)}G.p.ovr=calc(G.p.s,G.p.pos)}}}
@@ -140,11 +150,23 @@ rank(){const L=G.lg,o=L.t.map((t,i)=>i).sort((x,y)=>L.t[y].w-L.t[x].w||L.t[y].r-
 return h(`Classement, ${lv().n}`,`<table>${o.map((i,j)=>`<tr><td>${j+1}</td><td>${L.t[i].n}${i?'':' (vous)'}</td><td>${L.t[i].w}-${L.t[i].l}</td></tr>`).join('')}</table>`)+h('Meilleurs joueurs du monde',`<table>${W.slice(0,12).map((w,j)=>`<tr><td>${j+1}</td><td>${w.n} (${w.age})</td><td>${w.club}</td><td><b>${w.ovr}</b></td></tr>`).join('')}</table>`)},
 news(){return h('Actualités du basketball',G.news.map(n=>`<p class=mut>${n}</p>`).join(''))}};
 const TABS=[['home','Accueil'],['prof','Profil'],['cal','Calendrier'],['match','Match'],['stats','Stats'],['train','Entraînement'],['club','Club'],['trans','Transferts'],['life','Vie'],['pal','Palmarès'],['rank','Classements'],['news','Actus']];
-function render(){const A=$('#app'),N=$('#nav');N.innerHTML='';
-if(mode==='menu'){A.innerHTML=`<div class=hero><h1>DESTINY<br>BASKET</h1><p>Construis ta carrière, match après match.</p>${localStorage.getItem(KEY)?btn('cont','Reprendre la carrière'):''}${btn('new','Nouvelle carrière','','alt')}</div>`;return}
-if(mode==='create'){A.innerHTML=h('Création du joueur',`<p>Pays</p><select id=cc>${Object.keys(CT).map(c=>`<option ${c===cr.c?'selected':''}>${c}</option>`).join('')}</select><p>Poste</p><div class=chips>${Object.keys(POS).map(k=>`<button class="chip ${cr.pos===k?'on':''}" data-a=pos data-v=${k}>${POS[k][0]} (${k})</button>`).join('')}</div><p>Âge de départ</p><div class=chips>${[16,17,18].map(a=>`<button class="chip ${cr.age===a?'on':''}" data-a=age data-v=${a}>${a} ans</button>`).join('')}</div>`+btn('gen','Générer mon joueur')+btn('menu','Retour','','alt'));$('#cc').onchange=e=>{cr.c=e.target.value};return}
-if(mode==='reveal'){A.innerHTML=prof(cr.p)+btn('start','Commencer la carrière')+btn('gen','Générer un autre joueur','','alt');return}
-if(G.over){const p=G.p;A.innerHTML=h('Fin de carrière',`<p>${p.name} raccroche à ${p.age} ans, note finale ${p.ovr}.</p><p>${G.seasons.length} saison(s), ${G.aw.length} récompense(s).</p>`+G.aw.map(a=>`<p class=mut>${a.y}: ${a.t}</p>`).join(''))+btn('reset','Nouvelle carrière');return}
-N.innerHTML=TABS.map(t=>`<button class="${T===t[0]?'on':''}" data-a=tab data-v=${t[0]}>${t[1]}</button>`).join('');A.innerHTML=V[T]();window.scrollTo(0,0)}
+function render(){
+const A=$('#app'),N=$('#nav');N.innerHTML='';
+if(mode==='menu'){
+A.innerHTML=`<div class="landing"><div class="landing-top"><span class="brand-mark">DB</span><span class="eyebrow">BASKETBALL CAREER SIMULATOR</span></div><div class="hero"><p class="eyebrow">ÉCRIS TON HISTOIRE</p><h1>DESTINY<br><em>BASKET</em></h1><p class="hero-copy">Du premier entraînement aux plus grandes salles. Chaque saison écrit une nouvelle page de ta carrière.</p><div class="hero-actions">${localStorage.getItem(KEY)?btn('cont','Reprendre ma carrière','', 'primary'):''}${btn('new','Commencer une carrière','','secondary')}</div><div class="landing-foot"><span>MODE CARRIÈRE</span><span>SAUVEGARDE LOCALE</span><span>100% BASKET</span></div></div></div>`;
+return}
+if(mode==='create'){
+A.innerHTML=`<div class="page-heading"><span class="eyebrow">NOUVELLE CARRIÈRE · 01</span><h2>Crée ton joueur</h2><p>Choisis les bases de ton futur parcours.</p></div>`+
+h('Nationalité',`<p class=mut>Le pays de tes débuts.</p><select id=cc>${Object.keys(CT).map(c=>`<option ${c===cr.c?'selected':''}>${c}</option>`).join('')}</select>`)+
+h('Poste',`<div class="position-grid">${Object.keys(POS).map(k=>`<button class="position-card ${cr.pos===k?'selected':''}" data-a=pos data-v=${k}><b>${k}</b><span>${POS[k][0]}</span></button>`).join('')}</div>`)+
+h('Âge de départ',`<div class="chips">${[16,17,18].map(a=>`<button class="chip ${cr.age===a?'on':''}" data-a=age data-v=${a}>${a} ans</button>`).join('')}</div>`)+
+btn('gen','Générer mon joueur','', 'primary')+btn('menu','Retour à l’accueil','','secondary');
+$('#cc').onchange=e=>{cr.c=e.target.value};return}
+if(mode==='reveal'){A.innerHTML=`<div class="page-heading"><span class="eyebrow">TON PROFIL EST PRÊT</span><h2>Voici ton joueur</h2></div>`+prof(cr.p,1)+btn('start','Lancer ma carrière','','primary')+btn('gen','Générer un autre joueur','','secondary');return}
+if(G.over){const p=G.p;A.innerHTML=`<div class="page-heading"><span class="eyebrow">FIN DE CARRIÈRE</span><h2>Une légende s’achève.</h2></div>`+h('Bilan final',`<p>${p.name} raccroche à ${p.age} ans, note finale ${p.ovr}.</p><p>${G.seasons.length} saison(s), ${G.aw.length} récompense(s).</p>`+G.aw.map(a=>`<p class=mut>${a.y}: ${a.t}</p>`).join(''))+btn('reset','Nouvelle carrière','','primary');return}
+const current=G.p;
+A.innerHTML=`<header class="game-header"><div class="brand"><span class="brand-mark">DB</span><div><b>DESTINY BASKET</b><small>CAREER MODE · ${G.year}</small></div></div><div class="header-player"><b>${current.name}</b><span>${POS[current.pos][0]} · ${current.age} ans</span></div></header><div class="season-strip"><span>SAISON ${G.season}</span><span>${me().n}</span><span class="overall-pill">GEN ${current.ovr}</span></div><div class="view-content">${V[T]()}</div>`;
+N.innerHTML=TABS.map(t=>`<button class="${T===t[0]?'on':''}" data-a=tab data-v=${t[0]}><span class="nav-icon">${({'home':'⌂','prof':'◉','cal':'▦','match':'◷','stats':'▥','train':'↗','club':'⌂','trans':'⇄','life':'♡','pal':'♛','rank':'☷','news':'◌'})[t[0]]}</span><span>${t[1]}</span></button>`).join('');
+window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.v)});
 render();
